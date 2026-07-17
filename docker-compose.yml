@@ -1,0 +1,47 @@
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: stock_market
+      POSTGRES_USER: stock_user
+      POSTGRES_PASSWORD: stock_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    environment:
+      APP_ENV: local
+      DATABASE_URL: postgresql+psycopg://stock_user:stock_password@postgres:5432/stock_market
+      POSTGRES_HOST: postgres
+      POSTGRES_PORT: 5432
+      POSTGRES_DB: stock_market
+      POSTGRES_USER: stock_user
+      POSTGRES_PASSWORD: stock_password
+      API_PREFIX: /api/v1
+      AI_PROVIDER: ollama
+      OLLAMA_URL: http://ollama:11434
+      OLLAMA_MODEL: qwen2.5:7b
+      AI_TEMPERATURE: 0.2
+      SCHEDULER_ENABLED: "false"
+    depends_on:
+      - postgres
+    ports:
+      - "8000:8000"
+
+  # Added later in milestone M6, but we keep the service definition optional.
+  # ollama:
+  #   image: ollama/ollama
+  #   ports:
+  #     - "11434:11434"
+  #   volumes:
+  #     - ollama_data:/root/.ollama
+  #   restart: unless-stopped
+
+volumes:
+  postgres_data:
+  # ollama_data:
+
